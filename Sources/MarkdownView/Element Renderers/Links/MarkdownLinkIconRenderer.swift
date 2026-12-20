@@ -2,10 +2,11 @@ import SwiftUI
 
 /// A type that renders an icon in front of markdown links for a specific URL scheme.
 ///
-/// Unlike ``MarkdownLinkRenderer``, the link's label stays text: it wraps with the paragraph,
-/// keeps the emphasis around it, and selects and copies with the surrounding text. Only the
-/// icon is a view, and it adds nothing to copied text. When a scheme has both a link renderer
-/// and a link icon renderer, the link renderer handles the link.
+/// Unlike ``MarkdownLinkRenderer``, the link's label stays text and keeps the emphasis around it;
+/// only the icon is a view, and it adds nothing to copied text. In ``MarkdownText`` the label wraps
+/// with the paragraph and selects and copies with the surrounding text. ``MarkdownView`` lays views
+/// out apart from text, so there the icon starts a new piece of the line, as a link renderer's view does.
+/// When a scheme has both a link renderer and a link icon renderer, the link renderer handles the link.
 ///
 /// ```swift
 /// struct SiteIconRenderer: MarkdownLinkIconRenderer {
