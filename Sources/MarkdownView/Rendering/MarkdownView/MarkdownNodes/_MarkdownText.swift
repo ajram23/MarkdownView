@@ -13,6 +13,8 @@ import SwiftUI
 struct _MarkdownText: View {
     var text: AttributedString
     @State private var attributedString: RenderedState?
+    @Environment(\.font) private var font
+    @Environment(\.fontResolutionContext) private var fontResolutionContext
     
     init(_ text: AttributedString) {
         self.text = text
@@ -21,9 +23,9 @@ struct _MarkdownText: View {
     var body: some View {
         Group {
             if let attributedString {
-                Text(Self.visibleText(input: text, rendered: attributedString))
+                Text(Self.strongEmphasisResolved(Self.visibleText(input: text, rendered: attributedString), font: font ?? .body, context: fontResolutionContext))
             } else {
-                Text(text)
+                Text(Self.strongEmphasisResolved(text, font: font ?? .body, context: fontResolutionContext))
             }
         }
         .task(id: text) {
@@ -49,6 +51,27 @@ struct _MarkdownText: View {
             guard !Task.isCancelled else { return }
             self.attributedString = RenderedState(input: text, output: attributedString)
         }
+    }
+
+    /// Gives strongly emphasized runs that have no font of their own a bold font.
+    ///
+    /// `Text` bolds strong emphasis with the bold trait, which a font with an explicit light or thin weight doesn't reach.
+    /// Its emphasis treatment also undoes a weight change on a font made from a platform font, so the run gets the
+    /// concrete bold face where the font can be resolved (OS 26), and otherwise the bold weight without the strong
+    /// emphasis attribute. Italic stays with `Text`'s own handling.
+    static func strongEmphasisResolved(_ text: AttributedString, font: Font, context: Font.Context) -> AttributedString {
+        var text = text
+        for run in text.runs where run.font == nil {
+            guard let intent = run.inlinePresentationIntent, intent.contains(.stronglyEmphasized) else { continue }
+
+            if #available(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, visionOS 26.0, *) {
+                text[run.range].font = Font(font.resolve(in: context).ctFont.bold())
+            } else {
+                text[run.range].font = font.weight(.bold)
+                text[run.range].inlinePresentationIntent = intent.subtracting(.stronglyEmphasized)
+            }
+        }
+        return text
     }
 
     static func visibleText(input: AttributedString, rendered: RenderedState) -> AttributedString {
