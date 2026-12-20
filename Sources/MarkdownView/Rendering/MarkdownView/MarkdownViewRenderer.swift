@@ -314,7 +314,15 @@ struct MarkdownViewRenderer: @preconcurrency MarkupVisitor {
                 .makeBody(configuration: MarkdownLinkIconRendererConfiguration(url: url))
                 .erasedToAnyView()
         }
-        return MarkdownNodeView([icon, linkNode])
+        // The icon and label compose into a view, which `applyInlineIntent` can't add the enclosing
+        // emphasis to, so the label takes it here.
+        guard !activeInlineIntent.isEmpty, var label = linkNode.asAttributedString else {
+            return MarkdownNodeView([icon, linkNode])
+        }
+        for run in label.runs {
+            label[run.range].inlinePresentationIntent = (run.inlinePresentationIntent ?? []).union(activeInlineIntent)
+        }
+        return MarkdownNodeView([icon, MarkdownNodeView(label)])
     }
     
     private func applyInlineIntent(
