@@ -285,13 +285,32 @@ struct MarkdownTextConverter: @MainActor MarkupVisitor {
             attributes.underlineStyle = .none
         }
 
-        return TextContent(
+        let linkText = TextContent(
             .attributedString(
                 descendInto(link)
                     .attributedString()
                     .mergingAttributes(attributes)
             )
         )
+        guard let iconRenderer = linkIconRenderer(for: url) else {
+            return linkText
+        }
+
+        let icon = MarkdownTextEmbeddingViewFactory.makeTextContent(
+            id: MarkdownTextInlineViewIdentifier(
+                markup: link,
+                role: .linkIcon
+            ),
+            replacement: AttributedString(),
+            componentSpacing: configuration.componentSpacing,
+            sizing: .intrinsic
+        ) {
+            iconRenderer
+                .makeBody(configuration: MarkdownLinkIconRendererConfiguration(url: url))
+                .erasedToAnyView()
+        }
+        // A word joiner keeps the icon on the same line as the label's first word.
+        return combine([icon, TextContent(.string("\u{2060}")), linkText])
     }
 
     func visitOrderedList(_ orderedList: OrderedList) -> TextContent {

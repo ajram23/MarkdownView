@@ -16,6 +16,7 @@ struct MarkdownTextInlineViewIdentifier: Hashable {
     enum Role: Hashable {
         case blockAttachment
         case customLink
+        case linkIcon
         case listCheckbox
         case math(kind: MathKind, occurrence: Int)
         case thematicBreak

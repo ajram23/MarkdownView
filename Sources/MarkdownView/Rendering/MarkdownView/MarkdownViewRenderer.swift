@@ -281,7 +281,7 @@ struct MarkdownViewRenderer: @preconcurrency MarkupVisitor {
             }
         }
 
-        return if let attributedString = nodeView.asAttributedString {
+        let linkNode = if let attributedString = nodeView.asAttributedString {
             MarkdownNodeView(
                 attributedString.mergingAttributes({
                     var attributes = AttributeContainer()
@@ -302,6 +302,19 @@ struct MarkdownViewRenderer: @preconcurrency MarkupVisitor {
                 .underline(underlineLinks)
             }
         }
+        guard let urlScheme = url.scheme,
+              let iconRenderer = elementRenderers
+                .compactMap(\.linkIcon)
+                .first(where: { $0.scheme == urlScheme })?
+                .renderer
+        else { return linkNode }
+
+        let icon = MarkdownNodeView {
+            iconRenderer
+                .makeBody(configuration: MarkdownLinkIconRendererConfiguration(url: url))
+                .erasedToAnyView()
+        }
+        return MarkdownNodeView([icon, linkNode])
     }
     
     private func applyInlineIntent(

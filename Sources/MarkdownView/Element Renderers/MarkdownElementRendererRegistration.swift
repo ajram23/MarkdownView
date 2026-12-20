@@ -8,12 +8,15 @@ public enum MarkdownElementRendererRegistration {
     case image(any MarkdownImageRenderer, urlScheme: String)
     /// Registers a renderer for links that use the specified URL scheme.
     case link(any MarkdownLinkRenderer, urlScheme: String)
+    /// Registers an icon renderer for links that use the specified URL scheme.
+    case linkIcon(any MarkdownLinkIconRenderer, urlScheme: String)
     
     var renderer: any MarkdownElementRenderer {
         switch self {
             case .blockDirective(let renderer, _): renderer
             case .image(let renderer, _): renderer
             case .link(let renderer, _): renderer
+            case .linkIcon(let renderer, _): renderer
         }
     }
 
@@ -33,6 +36,13 @@ public enum MarkdownElementRendererRegistration {
 
     var link: (scheme: String, renderer: any MarkdownLinkRenderer)? {
         if case .link(let renderer, let scheme) = self {
+            return (scheme, renderer)
+        }
+        return nil
+    }
+
+    var linkIcon: (scheme: String, renderer: any MarkdownLinkIconRenderer)? {
+        if case .linkIcon(let renderer, let scheme) = self {
             return (scheme, renderer)
         }
         return nil
@@ -62,6 +72,8 @@ extension MarkdownElementRendererRegistration {
         case (.image(_, let urlScheme), .image(_, let otherURLScheme)):
             return urlScheme == otherURLScheme
         case (.link(_, let urlScheme), .link(_, let otherURLScheme)):
+            return urlScheme == otherURLScheme
+        case (.linkIcon(_, let urlScheme), .linkIcon(_, let otherURLScheme)):
             return urlScheme == otherURLScheme
         default:
             return false

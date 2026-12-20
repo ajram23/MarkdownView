@@ -19,6 +19,17 @@ extension MarkdownTextConverter {
         return label.mergingAttributes(attributes)
     }
 
+    func linkIconRenderer(for url: URL) -> (any MarkdownLinkIconRenderer)? {
+        guard let scheme = url.scheme else {
+            return nil
+        }
+
+        return elementRenderers
+            .compactMap(\.linkIcon)
+            .first(where: { $0.scheme == scheme })?
+            .renderer
+    }
+
     func linkRenderer(for url: URL) -> (any MarkdownLinkRenderer)? {
         guard let scheme = url.scheme else {
             return nil
