@@ -52,7 +52,7 @@ fileprivate extension MarkdownTextConverter {
         switch attachment.markup {
         case let blockQuote as BlockQuote:
             let rows = Array(blockQuote.blockChildren).map {
-                renderMarkup($0).attributedString()
+                renderMarkup($0).attributedString().replacingInlineViewsWithReplacements()
             }
             guard let firstRow = rows.first else {
                 return nil
@@ -87,7 +87,7 @@ fileprivate extension MarkdownTextConverter {
 
         return rowContainers.reduce(into: AttributedString()) { attributedString, row in
             for cell in row.cells {
-                attributedString += renderMarkup(cell).attributedString()
+                attributedString += renderMarkup(cell).attributedString().replacingInlineViewsWithReplacements()
                 attributedString += "\t"
             }
             attributedString += "\n"
