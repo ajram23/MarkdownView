@@ -20,16 +20,22 @@ extension View {
     ///
     /// This modifier does not affect `MarkdownText`.
     ///
+    /// At least one heading level is required: with none, `.padding(.vertical, length)` on any view would
+    /// match this modifier instead of SwiftUI's and set heading paddings rather than padding the view.
+    ///
     /// - parameter edges: The set of edges to pad for headings. The default is `Edge.Set.top`.
     /// - parameter length: The length of the vertical padding on each side.
-    /// - parameter headingLevels: The heading levels to use the specified padding length.
+    /// - parameter headingLevel: A heading level to use the specified padding length.
+    /// - parameter otherHeadingLevels: More heading levels to use the specified padding length.
     @_disfavoredOverload
     nonisolated public func padding(
         _ edges: Edge.Set = .top,
         _ length: CGFloat,
-        for headingLevels: HeadingLevel...
+        for headingLevel: HeadingLevel,
+        _ otherHeadingLevels: HeadingLevel...
     ) -> some View {
-        transformEnvironment(\.headingPaddings) { paddings in
+        let headingLevels = [headingLevel] + otherHeadingLevels
+        return transformEnvironment(\.headingPaddings) { paddings in
             for headingLevel in headingLevels {
                 if edges.contains(.top) {
                     paddings[headingLevel.rawValue, .top] = length
@@ -49,13 +55,16 @@ extension View {
     
     /// Sets vertical paddings for one or more headings.
     ///
-    /// This modifier does not affect `MarkdownText`.
+    /// This modifier does not affect `MarkdownText`. At least one heading level is required, so
+    /// `.padding(insets)` on any view stays SwiftUI's padding.
     @_disfavoredOverload
     nonisolated public func padding(
         _ insets: EdgeInsets,
-        for headingLevels: HeadingLevel...
+        for headingLevel: HeadingLevel,
+        _ otherHeadingLevels: HeadingLevel...
     ) -> some View {
-        transformEnvironment(\.headingPaddings) { paddings in
+        let headingLevels = [headingLevel] + otherHeadingLevels
+        return transformEnvironment(\.headingPaddings) { paddings in
             for headingLevel in headingLevels {
                 paddings[headingLevel.rawValue] = insets
             }
