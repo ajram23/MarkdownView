@@ -4,8 +4,9 @@ import SwiftUI
 ///
 /// Unlike ``MarkdownLinkRenderer``, the link's label stays text and keeps the emphasis around it;
 /// only the icon is a view, and it adds nothing to copied text. In ``MarkdownText`` the label wraps
-/// with the paragraph and selects and copies with the surrounding text. ``MarkdownView`` lays views
-/// out apart from text, so there the icon starts a new piece of the line, as a link renderer's view does.
+/// with the paragraph and selects and copies with the surrounding text. ``MarkdownView``, which also
+/// renders `MarkdownText`'s block quotes and tables, lays views out apart from text, so it shows the
+/// link without the icon to keep it wrapping with the words around it.
 /// When a scheme has both a link renderer and a link icon renderer, the link renderer handles the link.
 ///
 /// ```swift

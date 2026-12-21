@@ -281,7 +281,9 @@ struct MarkdownViewRenderer: @preconcurrency MarkupVisitor {
             }
         }
 
-        let linkNode = if let attributedString = nodeView.asAttributedString {
+        // Link icons are drawn by MarkdownText only: here a view splits the text into separate
+        // layout pieces, so a link with an icon would no longer wrap with the words around it.
+        return if let attributedString = nodeView.asAttributedString {
             MarkdownNodeView(
                 attributedString.mergingAttributes({
                     var attributes = AttributeContainer()
@@ -302,27 +304,6 @@ struct MarkdownViewRenderer: @preconcurrency MarkupVisitor {
                 .underline(underlineLinks)
             }
         }
-        guard let urlScheme = url.scheme,
-              let iconRenderer = elementRenderers
-                .compactMap(\.linkIcon)
-                .first(where: { $0.scheme == urlScheme })?
-                .renderer
-        else { return linkNode }
-
-        let icon = MarkdownNodeView {
-            iconRenderer
-                .makeBody(configuration: MarkdownLinkIconRendererConfiguration(url: url))
-                .erasedToAnyView()
-        }
-        // The icon and label compose into a view, which `applyInlineIntent` can't add the enclosing
-        // emphasis to, so the label takes it here.
-        guard !activeInlineIntent.isEmpty, var label = linkNode.asAttributedString else {
-            return MarkdownNodeView([icon, linkNode])
-        }
-        for run in label.runs {
-            label[run.range].inlinePresentationIntent = (run.inlinePresentationIntent ?? []).union(activeInlineIntent)
-        }
-        return MarkdownNodeView([icon, MarkdownNodeView(label)])
     }
     
     private func applyInlineIntent(

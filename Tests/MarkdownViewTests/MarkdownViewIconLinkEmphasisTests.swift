@@ -9,7 +9,7 @@ import Testing
 
 @testable import MarkdownView
 
-@Suite("Icon link emphasis in the view-based renderer")
+@Suite("Links with icon renderers in the view-based renderer")
 struct MarkdownViewIconLinkEmphasisTests {
     /// A clear icon, so the counted ink is the label's text alone.
     struct ClearIcon: MarkdownLinkIconRenderer {
@@ -18,13 +18,20 @@ struct MarkdownViewIconLinkEmphasisTests {
         }
     }
 
+    /// A solid icon that would add ink wherever it's drawn.
+    struct SolidIcon: MarkdownLinkIconRenderer {
+        func makeBody(configuration: MarkdownLinkIconRendererConfiguration) -> some View {
+            Color.black.frame(width: 14, height: 14)
+        }
+    }
+
     /// Renders the markdown and counts dark pixels.
     @MainActor
-    private func ink(_ markdown: String) throws -> Int {
+    private func ink(_ markdown: String, icon: MarkdownElementRendererRegistration? = .linkIcon(ClearIcon(), urlScheme: "https")) throws -> Int {
         let view = MarkdownView(markdown)
             .font(NSFont.systemFont(ofSize: 13, weight: .light), for: .body)
             .tint(.black, for: .link)
-            .markdownElementRenderer(.linkIcon(ClearIcon(), urlScheme: "https"))
+            .markdownElementRenderer(icon ?? .linkIcon(ClearIcon(), urlScheme: "unused"))
             .frame(width: 400, alignment: .leading)
             .background(Color.white)
             .environment(\.colorScheme, .light)
@@ -49,5 +56,15 @@ struct MarkdownViewIconLinkEmphasisTests {
         let plain = try ink("[the link label](https://example.com)")
 
         #expect(Double(bold) > Double(plain) * 1.15, "bold \(bold) vs plain \(plain) dark pixels")
+    }
+
+    @Test("Draws links without their icon, so they wrap with the surrounding text")
+    @MainActor
+    func linksHaveNoIcon() throws {
+        let markdown = "Read [the link label](https://example.com) and more words."
+        let withIcon = try ink(markdown, icon: .linkIcon(SolidIcon(), urlScheme: "https"))
+        let withoutIcon = try ink(markdown, icon: nil)
+
+        #expect(withIcon == withoutIcon, "with icon \(withIcon) vs without \(withoutIcon) dark pixels")
     }
 }
