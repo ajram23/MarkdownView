@@ -98,10 +98,7 @@ struct MarkdownViewRenderer: @preconcurrency MarkupVisitor {
     func visitBlockQuote(_ blockQuote: BlockQuote) -> MarkdownNodeView {
         let children = Array(blockQuote.children)
         if quoteAlertEnabled,
-           let firstParagraph = children.first as? Paragraph,
-           let alert = MarkdownQuoteAlertType.detect(
-               from: firstParagraph
-           ) {
+           let alert = MarkdownQuoteAlertType.detect(in: blockQuote) {
             return visitQuoteAlertBlockQuote(
                 blockQuote,
                 children: children,

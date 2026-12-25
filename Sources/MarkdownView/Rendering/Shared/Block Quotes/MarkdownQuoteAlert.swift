@@ -66,6 +66,25 @@ enum MarkdownQuoteAlertType: String, CaseIterable {
         return detect(fromMarker: markerText.string)
     }
 
+    /// Detects an alert in a blockquote the way GitHub renders one: the marker alone
+    /// on the first line, then a body on the following quoted lines or as further
+    /// blocks. A marker with nothing after it stays a plain quote.
+    @MainActor
+    static func detect(
+        in blockQuote: BlockQuote
+    ) -> (type: MarkdownQuoteAlertType, title: String)? {
+        let children = Array(blockQuote.children)
+        guard let firstParagraph = children.first as? Paragraph,
+              let alert = detect(from: firstParagraph) else {
+            return nil
+        }
+        let hasBodyInFirstParagraph = MarkdownViewRenderer.paragraphByStrippingCalloutPrefix(
+            from: firstParagraph,
+            prefix: "[!\(alert.type.rawValue)]"
+        ) != nil
+        return hasBodyInFirstParagraph || children.count > 1 ? alert : nil
+    }
+
     /// Detects an alert from a standalone marker string.
     static func detect(
         from text: String
