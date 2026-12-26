@@ -8,14 +8,25 @@
 import SwiftUI
 
 extension MarkdownQuoteAlertType {
-    var color: Color {
-        switch self {
-        case .note: Color(red: 47 / 255, green: 129 / 255, blue: 247 / 255)
-        case .tip: Color(red: 87 / 255, green: 171 / 255, blue: 90 / 255)
-        case .important: Color(red: 163 / 255, green: 113 / 255, blue: 247 / 255)
-        case .warning: Color(red: 210 / 255, green: 153 / 255, blue: 34 / 255)
-        case .caution: Color(red: 248 / 255, green: 81 / 255, blue: 73 / 255)
+    /// GitHub's title color for the alert type: Primer's `fgColor-accent`, `-success`,
+    /// `-done`, `-attention` and `-danger` tokens, as the light and dark themes define them.
+    func color(for colorScheme: ColorScheme) -> Color {
+        switch (self, colorScheme) {
+        case (.note, .dark): rgb(68, 147, 248)
+        case (.note, _): rgb(9, 105, 218)
+        case (.tip, .dark): rgb(63, 185, 80)
+        case (.tip, _): rgb(26, 127, 55)
+        case (.important, .dark): rgb(171, 125, 248)
+        case (.important, _): rgb(130, 80, 223)
+        case (.warning, .dark): rgb(210, 153, 34)
+        case (.warning, _): rgb(154, 103, 0)
+        case (.caution, .dark): rgb(248, 81, 73)
+        case (.caution, _): rgb(209, 36, 47)
         }
+    }
+
+    private func rgb(_ red: Double, _ green: Double, _ blue: Double) -> Color {
+        Color(red: red / 255, green: green / 255, blue: blue / 255)
     }
 }
 
@@ -24,29 +35,36 @@ struct MarkdownQuoteAlert: View {
     var title: String
     var content: AnyView
 
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var color: Color {
+        alertType.color(for: colorScheme)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Image(systemName: alertType.systemImage)
                     .imageScale(.small)
-                    .foregroundStyle(alertType.color)
+                    .foregroundStyle(color)
                 Text(title)
                     .font(.caption)
                     .fontWeight(.semibold)
-                    .foregroundStyle(alertType.color)
+                    .foregroundStyle(color)
             }
             content
                 .foregroundStyle(.primary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
+        // A 4% tint keeps every title above WCAG's 4.5:1 against light and dark window backgrounds.
         .background(
-            alertType.color.opacity(0.12),
+            color.opacity(0.04),
             in: RoundedRectangle(cornerRadius: 10)
         )
         .overlay(alignment: .leading) {
             RoundedRectangle(cornerRadius: 2)
-                .fill(alertType.color)
+                .fill(color)
                 .frame(width: 4)
         }
         .padding(.vertical, 4)
